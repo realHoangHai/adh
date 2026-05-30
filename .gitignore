@@ -1,0 +1,57 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+*.egg
+.eggs/
+
+# Virtual environments
+.venv/
+venv/
+env/
+.ruff_cache/
+.uv-cache/
+.venv-test/
+
+# Environment variables
+.env
+.env.local
+.env.development
+.env.production
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Logs
+*.log
+logs/
+
+# CocoIndex cache
+.cache/
+
+# data
+*.db
+*.sqlite
+
+# Test
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Generated tool files (chạy compile-agents.sh để tái tạo). Bỏ comment nếu muốn version chúng.
+# .claude/
+# .codex/
+# .cursor/
+# CLAUDE.md
+# AGENTS.md
+engagements/*/src/
+engagements/*/node_modules/

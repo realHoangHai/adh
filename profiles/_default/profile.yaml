@@ -1,0 +1,15 @@
+# Profile mặc định — dùng chung cho phần lớn bài toán.
+profile: _default
+description: "Cấu hình chuẩn, không siết thêm gì."
+# Bật/tắt stage (mọi stage bật mặc định)
+stages_enabled: [intake, specify, clarify, plan, tasks, implement-tdd, review, deliver]
+# Tool ưu tiên cho từng stage (gợi ý điều phối)
+preferred_tool:
+  intake: claude
+  specify: claude
+  clarify: claude
+  plan: claude
+  tasks: claude
+  implement-tdd: cursor   # IDE-loop nhanh
+  review: codex           # chạy test/sandbox
+  deliver: claude

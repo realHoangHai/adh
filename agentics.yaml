@@ -1,0 +1,120 @@
+# agentics.yaml — Single source of truth cho toàn pipeline
+# Script compile-agents.sh đọc file này để sinh ra .claude/ .codex/ .cursor/
+# Script run-stage.sh dùng nó để biết stage kế tiếp, input/output, gate, skills.
+
+version: "1.0"
+name: "Agentics Harness"
+description: >
+  Harness đa-agent tự động hoá vòng đời engagement: nhận brief khách hàng -> spec ->
+  clarify -> plan -> tasks -> TDD -> review -> bàn giao. Tái sử dụng cho nhiều bài toán,
+  dễ custom qua profiles/.
+
+# Thứ tự ưu tiên khi resolve template / skill / constitution (cao -> thấp):
+#   1. profiles/<active>/overrides/   (custom theo khách hàng)
+#   2. profiles/<active>/packs/       (template pack cài thêm)
+#   3. ./templates  ./skills  ./memory (core)
+resolution_order:
+  - "profiles/${PROFILE}/overrides"
+  - "profiles/${PROFILE}/packs"
+  - "."
+
+memory:
+  constitution: "memory/constitution.md"
+  glossary: "memory/glossary.md"
+
+# Các tool đích mà harness có thể "biên dịch" ra
+targets:
+  claude:
+    commands_dir: ".claude/commands"     # mỗi stage -> 1 slash command
+    skills_dir: ".claude/skills"         # mỗi skill -> SKILL.md
+    subagents_dir: ".claude/agents"      # mỗi stage -> 1 subagent
+    memory_file: "CLAUDE.md"
+  codex:
+    memory_file: "AGENTS.md"             # Codex đọc AGENTS.md ở root
+    prompts_dir: ".codex/prompts"
+  cursor:
+    rules_dir: ".cursor/rules"           # *.mdc
+    commands_dir: ".cursor/commands"
+
+# ----- ĐỊNH NGHĨA PIPELINE -----
+# Mỗi stage = 1 agent có role riêng, input/output artifacts, skills, và 1 gate.
+pipeline:
+  - id: intake
+    dir: pipeline/00-intake
+    title: "Intake — chuẩn hoá brief khách hàng"
+    role: "Business Analyst"
+    inputs: ["brief.md (raw từ khách)"]
+    outputs: ["intake.md"]
+    skills: [clarifying-questions, estimation]
+    gate: pipeline/00-intake/gate.md
+    next: specify
+
+  - id: specify
+    dir: pipeline/01-specify
+    title: "Specify — sinh đặc tả WHAT/WHY"
+    role: "Product Spec Writer"
+    inputs: ["intake.md"]
+    outputs: ["spec.md"]
+    skills: [user-stories, acceptance-criteria, clarifying-questions]
+    gate: pipeline/01-specify/gate.md
+    next: clarify
+
+  - id: clarify
+    dir: pipeline/02-clarify
+    title: "Clarify — giải quyết [NEEDS CLARIFICATION]"
+    role: "Requirements Clarifier"
+    inputs: ["spec.md"]
+    outputs: ["spec.md (Clarifications section)"]
+    skills: [clarifying-questions]
+    gate: pipeline/02-clarify/gate.md
+    next: plan
+
+  - id: plan
+    dir: pipeline/03-plan
+    title: "Plan — kiến trúc & HOW"
+    role: "Tech Lead / Architect"
+    inputs: ["spec.md", "memory/constitution.md"]
+    outputs: ["plan.md", "research.md", "data-model.md", "contracts/", "quickstart.md"]
+    skills: [api-contract-design, security-review, estimation]
+    gate: pipeline/03-plan/gate.md
+    next: tasks
+
+  - id: tasks
+    dir: pipeline/04-tasks
+    title: "Tasks — phân rã công việc thực thi"
+    role: "Delivery Planner"
+    inputs: ["plan.md", "data-model.md", "contracts/", "spec.md"]
+    outputs: ["tasks.md", "task-instructions/*.md"]
+    skills: [estimation]
+    gate: pipeline/04-tasks/gate.md
+    next: implement-tdd
+
+  - id: implement-tdd
+    dir: pipeline/05-implement-tdd
+    title: "Implement — vòng lặp TDD red/green/refactor"
+    role: "Implementer"
+    inputs: ["tasks.md", "task-instructions/*.md", "contracts/"]
+    outputs: ["src/", "tests/", "progress.md"]
+    skills: [tdd-loop, code-review]
+    gate: pipeline/05-implement-tdd/gate.md
+    next: review
+
+  - id: review
+    dir: pipeline/06-review
+    title: "Review — chất lượng, bảo mật, tuân thủ constitution"
+    role: "Reviewer"
+    inputs: ["src/", "tests/", "spec.md", "plan.md"]
+    outputs: ["review.md"]
+    skills: [code-review, security-review]
+    gate: pipeline/06-review/gate.md
+    next: deliver
+
+  - id: deliver
+    dir: pipeline/07-deliver
+    title: "Deliver — đóng gói & bàn giao"
+    role: "Delivery Manager"
+    inputs: ["src/", "tests/", "review.md", "spec.md"]
+    outputs: ["handover.md", "CHANGELOG.md", "demo-script.md"]
+    skills: [handover]
+    gate: pipeline/07-deliver/gate.md
+    next: null

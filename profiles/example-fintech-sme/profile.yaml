@@ -1,0 +1,6 @@
+profile: example-fintech-sme
+description: "Khách fintech SME — siết bảo mật & tuân thủ. Chỉ siết thêm, không nới (Article X)."
+stages_enabled: [intake, specify, clarify, plan, tasks, implement-tdd, review, deliver]
+preferred_tool:
+  implement-tdd: codex
+  review: codex
